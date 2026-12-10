@@ -522,7 +522,7 @@ details.dt{margin-top:12px}details.dt summary{cursor:pointer;font-weight:600;col
 <button class="tile" style="--c:#dc2626" onclick="go('ready')"><span class="ti" data-ic="gauge"></span><b>جاهزية الزيارة</b><small>النواقص وعمل الفريق</small></button>
 <button class="tile" style="--c:#0d9488" onclick="go('tools')"><span class="ti" data-ic="clipboard"></span><b>أدوات التقويم</b><small>الاستبانات والملاحظات والمقابلات</small></button>
 <button class="tile" style="--c:#16a34a" id="btnProgress" onclick="go('progress')"><span class="ti" data-ic="activity"></span><b>متابعة التنفيذ</b><small>نسبة الإنجاز لكل مؤشر</small></button>
-<button class="tile" style="--c:#c2410c" onclick="exportPDF()"><span class="ti" data-ic="printer"></span><b>التقرير الشامل</b><small>تقرير PDF جاهز للطباعة</small></button>
+<button class="tile" style="--c:#c2410c" onclick="go('reports')"><span class="ti" data-ic="printer"></span><b>التقارير الشاملة</b><small>الكتاب والملخص والخرائط</small></button>
 <button class="tile" style="--c:#7c3aed" id="btnManageIndicators" onclick="go('indicators')"><span class="ti" data-ic="edit"></span><b>إدارة المؤشرات</b><small>تعديل النصوص والشواهد</small></button>
 <button class="tile" style="--c:#0369a1" id="btnBackup" onclick="go('backup')"><span class="ti" data-ic="save"></span><b>النسخ الاحتياطي</b><small>تصدير واستيراد البيانات</small></button>
 <button class="tile" style="--c:#be185d" id="btnManageUsers" onclick="go('users')"><span class="ti" data-ic="users"></span><b>المستخدمون</b><small>الأعضاء وأدوارهم</small></button>
@@ -540,6 +540,30 @@ details.dt{margin-top:12px}details.dt summary{cursor:pointer;font-weight:600;col
 <div class="chart-card"><h3>تحليل SWOT</h3><div class="chart-canvas-wrap"><canvas id="chartSWOT"></canvas></div></div>
 <div class="chart-card"><h3>حالة المراجعات</h3><div class="chart-canvas-wrap"><canvas id="chartReviews"></canvas></div></div>
 </div>
+</div>
+
+<div id="pg-reports" class="pg h">
+<style>
+.rp-step{background:#fff;border-radius:22px;padding:22px 26px;box-shadow:var(--shadow);margin-bottom:18px}
+.rp-step h3{font-size:1.1rem;margin-bottom:14px;color:var(--text)}
+.rp-opts{display:flex;flex-wrap:wrap;gap:12px}
+.rp-opts label{cursor:pointer;border:2px solid #e2e8e6;border-radius:14px;padding:10px 18px;font-weight:600;text-align:center;transition:border-color .2s}
+.rp-opts label:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,#fff)}
+.rp-opts label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.rp-opts input{position:absolute;opacity:0;width:1px;height:1px}
+.rp-opts img{display:block;width:104px;height:147px;object-fit:cover;border-radius:8px;margin:0 auto 8px}
+.rp-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.rp-go .rp-c{background:#fff;border-radius:22px;padding:22px;box-shadow:var(--shadow);border-top:4px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.rp-go .rp-c b{font-size:1.15rem}.rp-go .rp-c p{font-size:.88rem;color:var(--text-light);flex:1}
+.rp-go .btn{justify-content:center}
+</style>
+<div class="hdr"><div class="hdr-left"><div class="hdr-title"><h1>التقارير الشاملة</h1><div class="school">اختر النطاق والتصميم، ثم افتح ما تريد</div></div></div>
+<div class="nav"><button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.25)" onclick="go('home')">◀ الرئيسية</button></div></div>
+<div class="rp-step"><h3>النطاق: كل المجالات أو مجال واحد</h3><div class="rp-opts"><label><input type="radio" name="rpF" value="all" checked>كل المجالات</label><label><input type="radio" name="rpF" value="leadership">الإدارة المدرسية</label><label><input type="radio" name="rpF" value="teaching">التعليم والتعلم</label><label><input type="radio" name="rpF" value="outcomes">نواتج التعلم</label><label><input type="radio" name="rpF" value="environment">البيئة المدرسية</label></div></div>
+<div class="rp-step"><h3>تصميم الكتاب والملخص</h3><div class="rp-opts"><label><input type="radio" name="rpD" value="salmani" checked><img src="book-assets/salmani-s.jpg" alt="" loading="lazy">العمارة السلمانية</label><label><input type="radio" name="rpD" value="islamic"><img src="book-assets/islamic-s.jpg" alt="" loading="lazy">الزخرفة الإسلامية</label><label><input type="radio" name="rpD" value="modern"><img src="book-assets/modern-s.jpg" alt="" loading="lazy">العصري</label><label><input type="radio" name="rpD" value="tree"><img src="book-assets/tree-s.jpg" alt="" loading="lazy">شجرة المعرفة</label><label><input type="radio" name="rpD" value="royal"><img src="book-assets/royal-s.jpg" alt="" loading="lazy">الكلاسيكي الفاخر</label></div></div>
+<div class="rp-step"><h3>شكل الخريطة الذهنية</h3><div class="rp-opts"><label><input type="radio" name="rpM" value="tree" checked>الشجرة المثمرة</label><label><input type="radio" name="rpM" value="wheel">العجلة الدائرية</label><label><input type="radio" name="rpM" value="mind">الخريطة الذهنية</label><label><input type="radio" name="rpM" value="gates">البوابات السلمانية</label></div></div>
+<div class="rp-go"><div class="rp-c" style="--c:#0f766e"><b>الكتاب</b><p>كل مؤشر ومعه شواهده كاملة، جاهز للطباعة أو الحفظ PDF.</p><button class="btn bp" onclick="rpOpen('book')">فتح</button><button class="btn bo" onclick="rpCopy('book')">نسخ الرابط</button></div><div class="rp-c" style="--c:#d97706"><b>الملخص</b><p>الأعمال وأسماء الشواهد فقط، في صفحات قليلة.</p><button class="btn bp" onclick="rpOpen('sum')">فتح</button><button class="btn bo" onclick="rpCopy('sum')">نسخ الرابط</button></div><div class="rp-c" style="--c:#7c3aed"><b>الخريطة الذهنية</b><p>اضغط على المؤشر ليظهر اسمه ثم شواهده. وتُطبع في ورقة واحدة.</p><button class="btn bp" onclick="rpOpen('map')">فتح</button><button class="btn bo" onclick="rpCopy('map')">نسخ الرابط</button></div><div class="rp-c" style="--c:#0284c7"><b>الكتاب التفاعلي</b><p>يتقلب مثل الكتاب الورقي، والشواهد تُفتح بالضغط عليها.</p><button class="btn bp" onclick="rpOpen('flip')">فتح</button><button class="btn bo" onclick="rpCopy('flip')">نسخ الرابط</button></div></div>
+<div class="rp-step"><h3>التقرير الإحصائي</h3><p style="margin-bottom:12px;color:var(--text-light)">أعداد المؤشرات والملفات والملاحظات والمراجعات.</p><button class="btn bo" onclick="exportPDF()">فتح التقرير الإحصائي</button></div>
 </div>
 
 <div id="pg-field" class="pg h">
@@ -1034,7 +1058,7 @@ INDICATORS=snap.docs.map(d=>{
 const data=d.data();
 return{code:d.id,fieldId:data.fieldId,sub:data.sub,text:data.text,evidence:data.evidence,order:data.order||0,prevCode:data.prevCode||'',prevLevel:data.prevLevel||'',prevBefore:data.prevBefore||'',prevExpect:data.prevExpect||''};
 });
-INDICATORS.sort((a,b)=>a.order-b.order);
+INDICATORS.sort((a,b)=>a.order-b.order);bookReady.i=1;
 console.log('📋 تم تحميل '+INDICATORS.length+' مؤشر');
 if(!$('pg-home').classList.contains('h'))rHome();
 if(!$('pg-field').classList.contains('h'))rField();
@@ -1050,6 +1074,7 @@ snap.docs.forEach(d=>{
 const data=d.data();
 PROGRESS[d.id]={percent:data.percent||0,status:data.status||'',note:data.note||'',updatedAt:data.updatedAt||'',updatedBy:data.updatedBy||'',rating:data.rating||0,checks:data.checks||{},plan:data.plan||null,owner:data.owner||null};
 });
+bookReady.p=1;
 console.log('📊 تم تحميل '+Object.keys(PROGRESS).length+' حالة تقدم');
 if(!$('pg-progress').classList.contains('h'))renderProgressPage();
 if(!$('pg-home').classList.contains('h'))rHome();
@@ -1107,8 +1132,8 @@ function getAuthErr(e){const m=e.code||'';if(m.includes('user-not-found'))return
 
 let allFiles=[],allNotes=[],allReviews=[];
 function setupRealtimeListeners(){
-db.collection('files').onSnapshot(s=>{allFiles=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();$('syncText').textContent='متصل';});
-db.collection('notes').onSnapshot(s=>{allNotes=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
+db.collection('files').onSnapshot(s=>{allFiles=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.f=1;if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();$('syncText').textContent='متصل';});
+db.collection('notes').onSnapshot(s=>{allNotes=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.n=1;if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('reviews').onSnapshot(s=>{allReviews=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('users').onSnapshot(s=>{if(!$('pg-users').classList.contains('h'))rUsers(s.docs.map(d=>({id:d.id,...d.data()})));});}
 
@@ -2421,6 +2446,24 @@ if(!can('perms')){toast('⚠️','w');return;}
 if(!confirm('استعادة الصلاحيات الافتراضية؟'))return;
 try{await db.collection('permissions').doc('roles').set(DEFAULT_PERMS);toast('✅','s');loadPermissions();}catch(e){toast('❌','e');}
 };
+
+// ============================================================
+// التقارير الشاملة: الكتاب والملخص والخريطة والكتاب التفاعلي (book.html)
+// ============================================================
+function rpUrl(v){const g=n=>document.querySelector('input[name="'+n+'"]:checked').value;const p=new URLSearchParams({v,f:g('rpF'),d:g('rpD')});if(v==='map')p.set('m',g('rpM'));return new URL('book.html?'+p,location.href).href;}
+async function rpOpen(v){if(!can('pdf')){toast('⚠️ لا تملك صلاحية','w');return;}const w=window.open('','_blank');await syncBookIndex();if(w)w.location.href=rpUrl(v);else location.href=rpUrl(v);}
+async function rpCopy(v){const u=rpUrl(v);try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط، ويفتح لمن لديه حساب في المنصة','s');}catch(e){prompt('انسخ الرابط:',u);}}
+// فهرس خفيف (وثيقة واحدة بلا محتوى الملفات) يقرأه الكتاب بدل قراءة كل الملفات. يُكتب فقط عند تغير البيانات
+const bookReady={f:0,n:0,p:0,i:0};
+async function syncBookIndex(){
+if(!['manager','agent'].includes(currentRole)||!(bookReady.f&&bookReady.n&&bookReady.p&&bookReady.i)||!INDICATORS.length)return;
+const d={ind:INDICATORS.map(i=>({c:i.code,t:i.text||'',s:i.sub||'',f:i.fieldId||'',o:i.order||0,p:i.prevLevel||''})),
+pr:Object.fromEntries(Object.keys(PROGRESS).sort().map(c=>[c,{r:PROGRESS[c].rating||0,pl:PROGRESS[c].plan||null}])),
+nt:allNotes.filter(n=>(n.text||'').trim()).map(n=>({c:n.code,t:n.text,w:n.swot||''})),
+fl:allFiles.map(f=>({i:f.id,c:f.code,n:f.fileName||'ملف',s:f.fileSize||0,t:f.fileType||'',d:f.uploadDate||''}))};
+const s=JSON.stringify(d);let h=0;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))|0;
+try{if(localStorage.getItem('bookIndexHash')===String(h))return;
+const at=new Date().toISOString();await db.collection('meta').doc('bookIndex').set({json:JSON.stringify({at,...d}),at});localStorage.setItem('bookIndexHash',String(h));}catch(e){console.warn('فهرس الكتاب:',e.code||e.message);}}
 
 // ============================================================
 // تقرير PDF العادي
