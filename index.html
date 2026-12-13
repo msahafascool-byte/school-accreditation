@@ -1131,8 +1131,38 @@ function showAuthErr(m){const e=$('authErr');e.textContent=m;e.classList.add('sh
 function getAuthErr(e){const m=e.code||'';if(m.includes('user-not-found'))return 'المستخدم غير موجود';if(m.includes('wrong-password'))return 'كلمة المرور خاطئة';if(m.includes('invalid-email'))return 'البريد غير صحيح';if(m.includes('invalid-credential'))return 'البريد أو كلمة المرور غير صحيحة';if(m.includes('too-many-requests'))return 'محاولات كثيرة';if(m.includes('popup-closed'))return 'تم إغلاق النافذة';if(m.includes('unauthorized-domain'))return 'النطاق غير مصرّح به';return 'خطأ: '+e.message;}
 
 let allFiles=[],allNotes=[],allReviews=[];
+// ============================================================
+// تحميل خفيف للشواهد: أسماء الملفات وبياناتها فقط، والمحتوى يُحمَّل عند المعاينة أو التحميل
+// ============================================================
+const FS_API='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents';
+const fsVal=v=>v==null?null:'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:'mapValue'in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,fsVal(x)])):'arrayValue'in v?(v.arrayValue.values||[]).map(fsVal):null;
+async function fsPost(path,body){const t=await auth.currentUser.getIdToken();const r=await fetch(FS_API+path,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json();}
+let filesLoading=null,filesAt=0;
+function loadFilesMeta(){
+if(filesLoading)return filesLoading;
+filesLoading=(async()=>{try{
+const r=await fsPost(':runQuery',{structuredQuery:{from:[{collectionId:'files'}],select:{fields:['code','fileName','fileSize','fileType','uploadDate','uploadedBy','editedBy','editedAt'].map(f=>({fieldPath:f}))}}});
+allFiles=r.filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),...Object.fromEntries(Object.entries(x.document.fields||{}).map(([k,v])=>[k,fsVal(v)]))}));
+filesAt=Date.now();bookReady.f=1;schedBook();
+if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();if(!$('pg-backup').classList.contains('h'))rBackup();
+$('syncText').textContent='متصل';
+}catch(e){console.error('تحميل قائمة الملفات:',e);toast('⚠️ تعذر تحميل قائمة الشواهد، أعد تحميل الصفحة','w');}finally{filesLoading=null;}})();
+return filesLoading;}
+// فحص كل دقيقة بقراءة واحدة: إذا تغير عدد الشواهد (إضافة أو حذف من جهاز آخر) تُحدَّث القائمة
+async function filesCount(){const r=await fsPost(':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'files'}]},aggregations:[{alias:'n',count:{}}]}});return +r[0].result.aggregateFields.n.integerValue;}
+let filesWatchT=null;
+function startFilesWatch(){clearInterval(filesWatchT);
+const chk=async()=>{if(document.hidden||!currentUser||filesLoading)return;try{const n=await filesCount();if(n!==allFiles.length||Date.now()-filesAt>15*60000)loadFilesMeta();}catch(e){}};
+filesWatchT=setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});}
+const FILE_DATA=new Map();
+async function getFileData(id){
+const f=allFiles.find(x=>x.id===id);const k=id+'|'+(f&&(f.editedAt||f.uploadDate)||'');
+if(FILE_DATA.has(k))return FILE_DATA.get(k);
+const p=db.collection('files').doc(id).get().then(d=>{const v=d.exists?d.data().fileData||'':'';if(!v)FILE_DATA.delete(k);return v;}).catch(e=>{FILE_DATA.delete(k);throw e;});
+FILE_DATA.set(k,p);if(FILE_DATA.size>40)FILE_DATA.delete(FILE_DATA.keys().next().value);return p;}
+
 function setupRealtimeListeners(){
-db.collection('files').onSnapshot(s=>{allFiles=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.f=1;schedBook();if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();$('syncText').textContent='متصل';});
+loadFilesMeta();startFilesWatch();
 db.collection('notes').onSnapshot(s=>{allNotes=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.n=1;schedBook();if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('reviews').onSnapshot(s=>{allReviews=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('users').onSnapshot(s=>{if(!$('pg-users').classList.contains('h'))rUsers(s.docs.map(d=>({id:d.id,...d.data()})));});}
@@ -1350,21 +1380,26 @@ if(can('editFile'))actions+='<button class="ab e" data-id="'+file.id+'" title="�
 actions+='<button class="ab d" data-id="'+file.id+'" title="تحميل">⬇️</button>';
 if(can('delFile'))actions+='<button class="ab x" data-id="'+file.id+'" title="حذف">🗑️</button>';
 const isImg=file.fileType&&file.fileType.startsWith('image/');
-const thumb=isImg&&file.fileData?'<img src="'+file.fileData+'" alt="">':'';
+const thumb=isImg?'<img data-thumb="'+file.id+'" alt="" style="opacity:0">':'';
 const it=document.createElement('div');
 it.className='fi';
 it.innerHTML='<div class="fic">'+(thumb||fIco(file.fileName))+'</div><div class="fif"><div class="fn" title="'+esc(file.fileName)+'">'+esc(file.fileName)+'</div><div class="fm">'+fmtB(file.fileSize)+' • '+new Date(file.uploadDate).toLocaleString('ar-SA')+'</div></div><div class="fa">'+actions+'</div>';
 list.appendChild(it);
 });
+list.querySelectorAll('img[data-thumb]').forEach(async im=>{try{const d=await getFileData(im.dataset.thumb);if(d&&im.isConnected){im.src=d;im.style.opacity=1;}}catch(e){}});
 list.querySelectorAll('.ab.p').forEach(b=>b.onclick=()=>previewFile(b.dataset.id));
 list.querySelectorAll('.ab.e').forEach(b=>b.onclick=()=>editFile(b.dataset.id));
 list.querySelectorAll('.ab.d').forEach(b=>b.onclick=()=>dlFile(b.dataset.id));
 list.querySelectorAll('.ab.x').forEach(b=>b.onclick=()=>delFile(b.dataset.id));
 }
 
-function previewFile(id){
-const f=allFiles.find(x=>x.id===id);
-if(!f){toast('⚠️ الملف غير موجود','w');return;}
+async function previewFile(id){
+const f0=allFiles.find(x=>x.id===id);
+if(!f0){toast('⚠️ الملف غير موجود','w');return;}
+toast('⏳ جارٍ فتح الشاهد...','');
+let fd='';try{fd=await getFileData(id);}catch(e){console.error(e);}
+if(!fd){toast('❌ تعذر فتح الشاهد، تأكد من الإنترنت','e');return;}
+const f={...f0,fileData:fd};
 const type=f.fileType||'';
 const name=f.fileName||'ملف';
 let content='';
@@ -1395,7 +1430,7 @@ toast('⏳ جارٍ التعديل...','');
 try{
 const fdata=await f2b64(newFile);
 await db.collection('files').doc(id).update({fileName:newFile.name,fileSize:newFile.size,fileType:newFile.type||'application/octet-stream',fileData:fdata,uploadDate:new Date().toISOString(),editedBy:currentUser?currentUser.email:'',editedAt:new Date().toISOString()});
-toast('✅ تم تعديل الملف','s');
+toast('✅ تم تعديل الملف','s');loadFilesMeta();
 }catch(e){console.error(e);toast('❌ فشل: '+(e.code||e.message),'e');}
 };
 inp.click();
@@ -1425,7 +1460,7 @@ let fdata=await f2b64(f);
 await db.collection('files').add({code:curI,fileName:f.name,fileSize:f.size,fileType:f.type||'application/octet-stream',fileData:fdata,uploadDate:new Date().toISOString(),uploadedBy:currentUser?currentUser.email:''});
 n++;
 }catch(e){console.error('خطأ:',f.name,e);errs.push(f.name+' ('+(e.code||e.message)+')');}}
-if(n>0)toast('✅ تم حفظ '+n+' ملف','s');
+if(n>0){toast('✅ تم حفظ '+n+' ملف','s');loadFilesMeta();}
 if(errs.length>0)toast('❌ فشل: '+errs.join(', '),'e');
 }
 
@@ -1450,14 +1485,14 @@ const dataUrl=c.toDataURL('image/jpeg',0.5);
 const size=Math.round(dataUrl.length*0.75);
 if(size>900000){toast('⚠️ الصورة كبيرة','w');return;}
 toast('⏳ جارٍ الحفظ...','');
-db.collection('files').add({code:curI,fileName:'صورة_'+Date.now()+'.jpg',fileSize:size,fileType:'image/jpeg',fileData:dataUrl,uploadDate:new Date().toISOString(),uploadedBy:currentUser?currentUser.email:''}).then(()=>toast('✅ تم الحفظ','s')).catch(e=>{console.error(e);toast('❌ '+e.code,'e');});
+db.collection('files').add({code:curI,fileName:'صورة_'+Date.now()+'.jpg',fileSize:size,fileType:'image/jpeg',fileData:dataUrl,uploadDate:new Date().toISOString(),uploadedBy:currentUser?currentUser.email:''}).then(()=>{toast('✅ تم الحفظ','s');loadFilesMeta();}).catch(e=>{console.error(e);toast('❌ '+e.code,'e');});
 }catch(e){console.error(e);toast('❌ '+e.message,'e');}
 }
 
 async function dlFile(id){
-const f=allFiles.find(x=>x.id===id);
-if(!f)return;
-try{
+const f0=allFiles.find(x=>x.id===id);
+if(!f0)return;
+try{const f={...f0,fileData:await getFileData(id)};if(!f.fileData)throw new Error('empty');
 if(f.fileData&&f.fileData.startsWith('http')){window.open(f.fileData,'_blank');return;}
 const bc=atob(f.fileData.split(',')[1]);
 const arr=new Array(bc.length);
@@ -1476,7 +1511,7 @@ if(!can('delFile')){toast('⚠️ لا تملك صلاحية الحذف','w');re
 const f=allFiles.find(x=>x.id===id);
 if(!f)return;
 if(!confirm('حذف الملف: '+f.fileName+'؟\n\nلا يمكن التراجع.'))return;
-try{await db.collection('files').doc(id).delete();toast('🗑️ تم الحذف','w');}catch(e){toast('❌','e');}
+try{await db.collection('files').doc(id).delete();toast('🗑️ تم الحذف','w');loadFilesMeta();}catch(e){toast('❌','e');}
 }
 
 let aT=null,lT='',cS='';
@@ -2313,7 +2348,9 @@ const progressSnap=await db.collection('progress').get();
 const progress=progressSnap.docs.map(d=>({code:d.id,...d.data()}));
 if(allFiles.length===0&&allNotes.length===0&&allReviews.length===0&&indicators.length===0&&progress.length===0){toast('⚠️ لا توجد بيانات','w');return;}
 const meta={};for(const k of ['settings','nafs','tools']){try{const d=await db.collection('meta').doc(k).get();if(d.exists)meta[k]=d.data();}catch(e){}}
-const bk={appName:'منظومة الاعتماد المدرسي',version:'15.0',exportDate:new Date().toISOString(),files:allFiles,notes:allNotes,reviews:allReviews,indicators:indicators,progress:progress,meta:meta};
+toast('⏳ جارٍ تجهيز النسخة مع محتوى الشواهد...','');
+const filesFull=(await db.collection('files').get()).docs.map(d=>({id:d.id,...d.data()}));
+const bk={appName:'منظومة الاعتماد المدرسي',version:'15.0',exportDate:new Date().toISOString(),files:filesFull,notes:allNotes,reviews:allReviews,indicators:indicators,progress:progress,meta:meta};
 const b=new Blob([JSON.stringify(bk)],{type:'application/json'});
 const u=URL.createObjectURL(b);
 const a=document.createElement('a');
@@ -2342,7 +2379,7 @@ if(bk.meta)for(const k of ['settings','nafs','tools']){if(bk.meta[k])try{await d
 // نسخة قديمة بلا بيانات الدورة الأولى: لا نثبّت الإصدار، فتُحدَّث نصوص المؤشرات تلقائيًا عند الدخول التالي
 if(ic>0&&bk.indicators.some(x=>x.prevExpect!==undefined)){await db.collection('meta').doc('indicators-version').set({version:IND_VER,migratedAt:new Date().toISOString(),total:ic});}
 else if(ic>0){await db.collection('meta').doc('indicators-version').delete();}
-toast('✅ تم استيراد '+ic+' مؤشر + '+fc+' ملف + '+pc+' تقدم','s');
+toast('✅ تم استيراد '+ic+' مؤشر + '+fc+' ملف + '+pc+' تقدم','s');loadFilesMeta();
 rBackup();
 }catch(e){console.error(e);toast('❌','e');}
 }
@@ -2360,7 +2397,7 @@ batch.set(ref,{...ind,order:idx,createdAt:new Date().toISOString()});
 });
 await batch.commit();
 await db.collection('meta').doc('indicators-version').set({version:IND_VER,migratedAt:new Date().toISOString(),total:DEFAULT_INDICATORS.length});
-toast('🗑️ تم المسح وإعادة المؤشرات الأصلية','w');
+toast('🗑️ تم المسح وإعادة المؤشرات الأصلية','w');await loadFilesMeta();
 rBackup();
 }catch(e){toast('❌','e');}
 }
