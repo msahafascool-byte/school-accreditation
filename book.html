@@ -7,15 +7,15 @@
 <title>كتاب الاعتماد المدرسي - متوسطة الصحافة الأهلية</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="pageSize">@page{size:A4 portrait;margin:0}</style>
 <style>
 :root{--p:#14463d;--a:#b5835a;--soft:#f6eee0;--line:#e2d3b8;--ink:#2b2a26;--mut:#7a6d5a}
-body.d-salmani{--p:#6f4526;--a:#b5793f;--soft:#faf3e6;--line:#e6d5b8;--ink:#33291f;--mut:#80705c}
-body.d-islamic{--p:#0b4a2b;--a:#b98a2f;--soft:#f0f6f1;--line:#cfdfd4;--ink:#1d2b23;--mut:#5c6f63}
-body.d-modern{--p:#0b5560;--a:#1aa79f;--soft:#eef8f8;--line:#cbe4e4;--ink:#1c2d30;--mut:#5c7478}
-body.d-tree{--p:#0a2a5e;--a:#d9962b;--soft:#eff4fb;--line:#cddaec;--ink:#1a2438;--mut:#5d6b85}
-body.d-royal{--p:#5f0f1a;--a:#b08a3a;--soft:#faf4ee;--line:#e5d6c3;--ink:#2d1d1d;--mut:#7c6862}
+.d-salmani{--p:#6f4526;--a:#b5793f;--soft:#faf3e6;--line:#e6d5b8;--ink:#33291f;--mut:#80705c}
+.d-islamic{--p:#0b4a2b;--a:#b98a2f;--soft:#f0f6f1;--line:#cfdfd4;--ink:#1d2b23;--mut:#5c6f63}
+.d-modern{--p:#0b5560;--a:#1aa79f;--soft:#eef8f8;--line:#cbe4e4;--ink:#1c2d30;--mut:#5c7478}
+.d-tree{--p:#0a2a5e;--a:#d9962b;--soft:#eff4fb;--line:#cddaec;--ink:#1a2438;--mut:#5d6b85}
+.d-royal{--p:#5f0f1a;--a:#b08a3a;--soft:#faf4ee;--line:#e5d6c3;--ink:#2d1d1d;--mut:#7c6862}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;background:#e9e7e2;color:var(--ink);line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:11pt}th{background:var(--p);
 .ih{display:flex;gap:5mm;align-items:center}.ic{background:var(--p);color:#fff;font-weight:700;font-size:12.5pt;border-radius:2mm;padding:1.5mm 4mm;white-space:nowrap}.it{font-size:13pt;font-weight:700;line-height:1.45}
 .bd{display:flex;gap:10mm;margin-top:3mm;font-size:10.5pt;color:var(--mut)}
 h4{font-size:11.5pt;margin:3.5mm 0 1mm;color:var(--p)}h4 em{font-style:normal;font-weight:400;color:var(--mut);margin-right:2mm}
-.fl{margin:1mm 0 0;padding-right:5mm;columns:2;column-gap:9mm;font-size:10.5pt}.fl li{break-inside:avoid;margin-bottom:1mm;line-height:1.45}.fl li::marker{color:var(--a)}
+.fl{margin:1mm 0 0;padding-right:5mm;columns:2;column-gap:9mm;font-size:10.5pt}.fl{list-style:none}.fl li{break-inside:avoid;margin-bottom:1mm;line-height:1.45;position:relative}.fl li::before{content:'';position:absolute;right:-3.500mm;top:.62em;width:1.6mm;height:1.6mm;border-radius:50%;background:var(--a)}
 [data-file]{cursor:pointer}.fl [data-file]:hover{text-decoration:underline;color:var(--p)}
 .none{font-size:10.5pt;color:var(--mut);margin:1mm 0 0}
 dl{display:grid;grid-template-columns:27mm 1fr;gap:1mm 3mm;margin:1mm 0 0;font-size:10.5pt;line-height:1.5}dt{color:var(--mut)}dd{margin:0;white-space:pre-line}
@@ -124,6 +124,7 @@ svg [data-n]:focus-visible{outline:3px solid #d9962b}
 #vw header{display:flex;gap:12px;align-items:center;color:#fff;padding:10px 16px}#vw header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vw .vb{flex:1;min-height:0;overflow:auto;background:#57534e;display:flex;align-items:flex-start;justify-content:center}
 #vw .vb img{max-width:100%;margin:auto}#vw iframe{width:100%;height:100%;border:0;background:#fff}#vw .wd{margin:auto;max-width:100%;background:#fff}
+#pdfp{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;display:flex;align-items:center;justify-content:center}#pdfp div{background:#fff;border-radius:16px;padding:24px 28px;width:min(420px,90vw);text-align:center}
 #toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:#222;color:#fff;padding:11px 20px;border-radius:10px;z-index:200}
 @media(max-width:700px){#bar{padding:8px;position:static}.seg{width:100%}.seg button{flex:1;padding:7px 4px;font-size:13px}#stamp{margin:0}.mapwrap{overflow-x:auto}.mapwrap svg{min-width:1000px}#flip{height:72vh}#nF{display:none}.nav{padding:6px 8px;gap:6px}.nav .b{padding:7px 10px}.nav input{min-width:0}}
 @media print{
@@ -144,7 +145,8 @@ svg [data-n]:focus-visible{outline:3px solid #d9962b}
  <label id="lG">في كل ورقة <select id="sN"><option value="1">صفحة واحدة</option><option value="2">صفحتان</option><option value="4">4 صفحات</option></select></label>
  <label id="lE"><input type="checkbox" id="sE"> إظهار التقييم والخطط</label>
  <label id="lL"><input type="checkbox" id="sL"> قائمة الأسماء مع الطباعة</label>
- <button class="b fill" id="bP">طباعة أو حفظ PDF</button>
+ <button class="b fill" id="bF">تحميل PDF</button>
+ <button class="b" id="bP">طباعة</button>
  <button class="b" id="bC">نسخ الرابط</button>
  <div id="stamp"></div>
 </div>
@@ -496,6 +498,54 @@ $('bP').onclick=async()=>{
  const back=S.v==='map'?()=>showMap():S.v==='flip'?()=>flipUI():null;
  if(S.v==='map')showStack(mapPrint(),true);else if(S.v==='flip')showStack(PAGES.map(p=>p.cloneNode(true)));
  await ready();setTimeout(()=>{if(back)addEventListener('afterprint',back,{once:true});print();},150);};
+
+/* ---------- ملف PDF جاهز للتحميل (يعمل في الجوال) ---------- */
+const DU=new Map();
+const toData=u=>{if(!u||u.startsWith('data:'))return Promise.resolve(u);if(!DU.has(u))DU.set(u,fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b);})).catch(()=>u));return DU.get(u);};
+let FONTCSS=null;
+async function fontCss(){if(FONTCSS)return FONTCSS;
+ let css='';try{const l=document.querySelector('link[href*="fonts.googleapis"]');css=await(await fetch(l.href,{mode:'cors',credentials:'omit'})).text();}catch(e){console.warn('font css',e);return FONTCSS='';}
+ const urls=[...new Set(css.match(/https:[^)'"]+/g)||[])];const m={};await Promise.all(urls.map(async u=>{m[u]=await toData(u);}));
+ css=css.replace(/https:[^)'"]+/g,u=>m[u]);
+ return FONTCSS=css;}
+let PDFCSS=null;
+async function pageCss(){if(PDFCSS)return PDFCSS;let c=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ const us=[...new Set(c.match(/url\((book-assets\/[^)]+)\)/g)||[])];for(const x of us){const u=x.slice(4,-1);c=c.split(x).join('url('+await toData(new URL(u,location.href).href)+')');}
+ return PDFCSS=(await fontCss())+c+'.pdfw{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);line-height:1.6;background:#fff}.pdfw .pg{transform:none!important}';}
+async function inline(p){
+ for(const i of p.querySelectorAll('img'))i.setAttribute('src',await toData(new URL(i.getAttribute('src'),location.href).href));
+ for(const i of p.querySelectorAll('image'))i.setAttribute('href',await toData(new URL(i.getAttribute('href'),location.href).href));
+ for(const e of [p,...p.querySelectorAll('[style*="url("]')]){const m=/url\("?([^")]+)"?\)/.exec(e.style.backgroundImage||'');if(m&&!m[1].startsWith('data:'))e.style.backgroundImage='url("'+await toData(new URL(m[1],location.href).href)+'")';}}
+let H2C=false;
+async function rasterPage(pg,land,css){
+ const W=land?1123:794,H=land?794:1123,K=2,c=pg.cloneNode(true);c.style.transform='';await inline(c);
+ const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ if(!H2C){try{
+  const w=document.createElement('div');w.className='pdfw d-'+S.d;w.setAttribute('dir','rtl');w.style.cssText='width:'+W+'px;height:'+H+'px;overflow:hidden';const st=document.createElement('style');st.textContent=css;w.append(st,c);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*K+'" height="'+H*K+'" viewBox="0 0 '+W+' '+H+'"><foreignObject width="'+W+'" height="'+H+'">'+new XMLSerializer().serializeToString(w)+'</foreignObject></svg>';
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();await new Promise(r=>setTimeout(r,60));x.drawImage(im,0,0,cv.width,cv.height);
+  return await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.86);}catch(e){rej(e);}});
+ }catch(e){console.warn('foreignObject',e);H2C=true;}}
+ /* بديل للمتصفحات التي تمنع الطريقة الأولى */
+ await script('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+ const box=document.createElement('div');box.className='d-'+S.d;box.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px';box.dir='rtl';box.appendChild(c);document.body.appendChild(box);
+ try{const r=await html2canvas(c,{scale:K,backgroundColor:'#fff',width:W,height:H,windowWidth:W,useCORS:true,logging:false});return await new Promise(res=>r.toBlob(res,'image/jpeg',.86));}finally{box.remove();}}
+async function makePdf(pages,land,onp){
+ await script('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+ try{await document.fonts.ready;}catch(e){}
+ const css=await pageCss();if(!FONTCSS)H2C=true;const o=land?'l':'p',doc=new jspdf.jsPDF({orientation:o,unit:'mm',format:'a4',compress:true});
+ for(let i=0;i<pages.length;i++){onp&&onp(i,pages.length);const l=land||pages[i].classList.contains('land'),b=await rasterPage(pages[i],l,css);
+  if(i)doc.addPage('a4',l?'l':'p');doc.addImage(new Uint8Array(await b.arrayBuffer()),'JPEG',0,0,l?297:210,l?210:297,undefined,'FAST');}
+ return doc.output('blob');}
+$('bF').onclick=async()=>{
+ if(S.v==='book'&&!PAGES.length){toast('اضغط «تجهيز الكتاب» أولًا');return;}
+ const land=S.v==='map',pages=land?mapPrint():PAGES;
+ const ov=document.createElement('div');ov.id='pdfp';ov.innerHTML='<div><b>جارٍ تجهيز ملف PDF</b><p id="pdfT">لحظات…</p><progress id="pdfB" max="1" value="0"></progress><p style="font-size:13px;color:#6b665e">لا تغلق الصفحة حتى يكتمل.</p></div>';document.body.appendChild(ov);
+ try{const b=await makePdf(pages,land,(i,n)=>{$('pdfT').textContent='الصفحة '+(i+1)+' من '+n;$('pdfB').max=n;$('pdfB').value=i+1;});
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=document.title.replace(/[\\/:*?"<>|]/g,'')+'.pdf';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),120000);toast('تم تجهيز الملف ('+(b.size/1048576).toFixed(1)+' ميجابايت)');
+ }catch(e){console.error(e);toast('تعذر تجهيز الملف. جرّب مجالًا واحدًا أو أعد المحاولة.');}
+ finally{ov.remove();}};
 $('bC').onclick=async()=>{const u=new URL(url(),location.href).href;try{await navigator.clipboard.writeText(u);toast('نُسخ الرابط. يفتح لمن لديه حساب في المنصة.');}catch(e){prompt('انسخ الرابط:',u);}};
 function stamp(){const d=new Date(D.at);$('stamp').innerHTML='<span>آخر تحديث للفهرس: '+esc(d.toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}))+'</span><button id="rf">تحديث الآن</button>';
  $('rf').onclick=async()=>{$('rf').textContent='جارٍ التحديث…';try{D=await load(true);S.ok='';stamp();await render();toast('تم تحديث البيانات');}catch(e){toast('تعذر التحديث');stamp();}};}
