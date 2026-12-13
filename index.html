@@ -1015,7 +1015,7 @@ let PROGRESS={}; // {code: {percent, status, note, updatedAt, updatedBy}}
 
 const DEFAULT_PERMS={manager:{view:true,upload:true,delFile:true,notes:true,swot:true,review:true,export:true,pdf:true,users:true,perms:true,clear:true,editFile:true,manageInd:true,manageProgress:true},agent:{view:true,upload:true,delFile:true,notes:true,swot:true,review:true,export:true,pdf:true,users:false,perms:false,clear:false,editFile:true,manageInd:false,manageProgress:true},secretary:{view:true,upload:true,delFile:true,notes:true,swot:true,review:false,export:false,pdf:true,users:false,perms:false,clear:false,editFile:true,manageInd:false,manageProgress:false},counselor:{view:true,upload:false,delFile:false,notes:true,swot:true,review:true,export:false,pdf:true,users:false,perms:false,clear:false,editFile:false,manageInd:false,manageProgress:false},viewer:{view:true,upload:false,delFile:false,notes:false,swot:false,review:false,export:false,pdf:true,users:false,perms:false,clear:false,editFile:false,manageInd:false,manageProgress:false}};
 const PERM_NAMES={view:'👁️ مشاهدة',upload:'📎 رفع ملفات',editFile:'✏️ تعديل ملفات',delFile:'🗑️ حذف ملفات',notes:'📝 ملاحظات',swot:'🏷️ SWOT',review:'📅 مراجعة',export:'💾 تصدير',pdf:'📄 PDF',users:'👥 مستخدمين',perms:'🎛️ صلاحيات',manageInd:'✏️ إدارة المؤشرات',manageProgress:'📊 متابعة التنفيذ',clear:'🗑️ مسح الكل'};
-const ROLE_NAMES={manager:'🎩 مدير',agent:'📊 وكيل',secretary:'📝 سكرتير',counselor:'🧑‍🏫 مرشد',viewer:'👁️ مشاهد'};
+const ROLE_NAMES={pending:'⏳ بانتظار الموافقة',manager:'🎩 مدير',agent:'📊 وكيل',secretary:'📝 سكرتير',counselor:'🧑‍🏫 مرشد',viewer:'👁️ مشاهد'};
 const ROLES=['manager','agent','secretary','counselor','viewer'];
 
 const $=id=>document.getElementById(id);
@@ -1094,13 +1094,14 @@ if(permDoc.exists){allPerms=permDoc.data();}
 else{await db.collection('permissions').doc('roles').set(DEFAULT_PERMS);allPerms=DEFAULT_PERMS;}
 const doc=await db.collection('users').doc(user.uid).get();
 if(doc.exists){currentRole=doc.data().role||'viewer';}
-else{const isFirst=(user.email||'').toLowerCase()==='msahafascool@gmail.com';currentRole=isFirst?'manager':'viewer';await db.collection('users').doc(user.uid).set({email:user.email,name:user.displayName||user.email,role:currentRole,createdAt:new Date().toISOString()});}
+else{const isFirst=(user.email||'').toLowerCase()==='msahafascool@gmail.com';currentRole=isFirst?'manager':'pending';await db.collection('users').doc(user.uid).set({email:user.email,name:user.displayName||user.email,role:currentRole,createdAt:new Date().toISOString()});}
+if(currentRole==='pending'){showPending(user,'حسابك بانتظار موافقة مدير المنصة. بعد الموافقة أعد تحميل الصفحة.');return;}
 currentPerms=allPerms[currentRole]||DEFAULT_PERMS[currentRole]||DEFAULT_PERMS.viewer;
 await migrateIndicatorsIfNeeded();
 setupIndicatorsListener();
 setupProgressListener();
 setupMetaListeners();
-}catch(e){console.error(e);currentRole=(user.email||'').toLowerCase()==='msahafascool@gmail.com'?'manager':'viewer';currentPerms=DEFAULT_PERMS[currentRole];}
+}catch(e){console.error(e);if((user.email||'').toLowerCase()!=='msahafascool@gmail.com'){showPending(user,'تعذر التحقق من صلاحية حسابك. تأكد من الإنترنت ثم أعد تحميل الصفحة.');return;}currentRole='manager';currentPerms=DEFAULT_PERMS[currentRole];}
 $('pg-auth').classList.add('h');$('pg-home').classList.remove('h');
 $('uName').textContent=user.displayName||user.email;
 $('uRole').textContent=ROLE_NAMES[currentRole]||'مستخدم';
@@ -1109,7 +1110,9 @@ updateUIPerms();
 setupRealtimeListeners();
 setupPermsListener();
 go('home');
-}else{currentUser=null;currentRole='viewer';currentPerms={};INDICATORS=[];PROGRESS={};$('pg-home').classList.add('h');$('pg-auth').classList.remove('h');}});
+}else{currentUser=null;currentRole='viewer';currentPerms={};INDICATORS=[];PROGRESS={};if($('pg-pending'))$('pg-pending').remove();$('pg-home').classList.add('h');$('pg-auth').classList.remove('h');}});
+// الحساب الجديد لا يرى شيئًا حتى يوافق عليه المدير من صفحة المستخدمين
+function showPending(user,m){document.querySelectorAll('.pg').forEach(x=>x.classList.add('h'));$('pg-auth').classList.add('h');let d=$('pg-pending');if(!d){d=document.createElement('div');d.id='pg-pending';d.className='auth-wrap';$('pg-auth').after(d);}d.innerHTML='<div class="auth-head"><div class="logo-tile lg"><img src="'+LOGO_SCHOOL+'" alt=""></div><h1>منظومة الاعتماد المدرسي</h1></div><div class="auth-body" style="text-align:center"><p style="margin:10px 0 6px;font-weight:700">'+esc(user.email||'')+'</p><p style="color:var(--text-light);margin-bottom:18px">'+esc(m)+'</p><button class="btn bo" id="pendOut" style="width:100%;justify-content:center">تسجيل الخروج</button></div>';$('pendOut').onclick=()=>auth.signOut();}
 
 function updateUIPerms(){
 $('btnManageUsers').style.display=can('users')?'inline-flex':'none';
@@ -2413,7 +2416,7 @@ users.forEach(u=>{
 const role=u.role||'viewer';
 const tr=document.createElement('tr');
 const me=currentUser&&u.id===currentUser.uid;
-tr.innerHTML='<td><b>'+esc(u.name||'-')+'</b>'+(me?' <span class="bdg f">أنت</span>':'')+'</td><td>'+esc(u.email||'-')+'</td><td><select onchange="setRole(\''+u.id+'\',this.value)">'+ROLES.map(r=>'<option value="'+r+'"'+(r===role?' selected':'')+'>'+ROLE_NAMES[r]+'</option>').join('')+'</select></td><td>'+(u.active!==false?'✅ نشط':'⛔')+'</td><td><div class="u-acts"><button onclick="editUserName(\''+u.id+'\',\''+esc(u.name||'').replace(/'/g,'')+'\')">✏️ الاسم</button><button onclick="'+(me?'openPw()':'resetPw(\''+esc(u.email||'')+'\')')+'">🔑 '+(me?'كلمة مروري':'رابط كلمة المرور')+'</button>'+(me?'':'<button onclick="delUser(\''+u.id+'\',\''+esc(u.email||'')+'\')">🗑️ حذف</button>')+'</div></td>';
+tr.innerHTML='<td><b>'+esc(u.name||'-')+'</b>'+(me?' <span class="bdg f">أنت</span>':'')+'</td><td>'+esc(u.email||'-')+'</td><td><select onchange="setRole(\''+u.id+'\',this.value)"'+(role==='pending'?' style="border:2px solid #f59e0b"':'')+'>'+(role==='pending'?'<option value="pending" selected>'+ROLE_NAMES.pending+'</option>':'')+ROLES.map(r=>'<option value="'+r+'"'+(r===role?' selected':'')+'>'+ROLE_NAMES[r]+'</option>').join('')+'</select></td><td>'+(u.active!==false?'✅ نشط':'⛔')+'</td><td><div class="u-acts"><button onclick="editUserName(\''+u.id+'\',\''+esc(u.name||'').replace(/'/g,'')+'\')">✏️ الاسم</button><button onclick="'+(me?'openPw()':'resetPw(\''+esc(u.email||'')+'\')')+'">🔑 '+(me?'كلمة مروري':'رابط كلمة المرور')+'</button>'+(me?'':'<button onclick="delUser(\''+u.id+'\',\''+esc(u.email||'')+'\')">🗑️ حذف</button>')+'</div></td>';
 t.appendChild(tr);
 });
 }

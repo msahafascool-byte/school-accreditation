@@ -564,6 +564,8 @@ $('sM').innerHTML=Object.entries(MAPS).map(([k,n])=>'<option value="'+k+'">'+n+'
 auth.onAuthStateChanged(async u=>{
  if(!u){D=null;try{indexedDB.deleteDatabase('bookFiles');}catch(e){}loginUI();return;}
  if(D)return;msg('جارٍ فتح الكتاب…');
+ /* الحساب الجديد لا يفتح الكتاب حتى يوافق عليه المدير */
+ try{const r=await api('/users/'+u.uid+'?mask.fieldPaths=role');const role=decF(r.fields).role;if(!role||role==='pending'){msg('<p>حسابك بانتظار موافقة مدير المنصة.</p><button class="b" onclick="auth.signOut()">تسجيل الخروج</button>');return;}}catch(e){if(e.status===404){msg('<p>حسابك غير مسجل في المنصة. ادخل المنصة أولًا ثم انتظر موافقة المدير.</p><button class="b" onclick="auth.signOut()">تسجيل الخروج</button>');return;}}
  try{D=await load(false);}catch(e){console.error(e);msg(e.status===403?'حسابك لا يملك صلاحية عرض الكتاب. اطلبها من مدير المنصة.':'تعذر تحميل البيانات. تأكد من الإنترنت ثم حدّث الصفحة.');return;}
  $('bar').classList.remove('hide');stamp();render();});
 </script>
