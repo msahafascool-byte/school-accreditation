@@ -1058,7 +1058,7 @@ INDICATORS=snap.docs.map(d=>{
 const data=d.data();
 return{code:d.id,fieldId:data.fieldId,sub:data.sub,text:data.text,evidence:data.evidence,order:data.order||0,prevCode:data.prevCode||'',prevLevel:data.prevLevel||'',prevBefore:data.prevBefore||'',prevExpect:data.prevExpect||''};
 });
-INDICATORS.sort((a,b)=>a.order-b.order);bookReady.i=1;
+INDICATORS.sort((a,b)=>a.order-b.order);bookReady.i=1;schedBook();
 console.log('📋 تم تحميل '+INDICATORS.length+' مؤشر');
 if(!$('pg-home').classList.contains('h'))rHome();
 if(!$('pg-field').classList.contains('h'))rField();
@@ -1074,7 +1074,7 @@ snap.docs.forEach(d=>{
 const data=d.data();
 PROGRESS[d.id]={percent:data.percent||0,status:data.status||'',note:data.note||'',updatedAt:data.updatedAt||'',updatedBy:data.updatedBy||'',rating:data.rating||0,checks:data.checks||{},plan:data.plan||null,owner:data.owner||null};
 });
-bookReady.p=1;
+bookReady.p=1;schedBook();
 console.log('📊 تم تحميل '+Object.keys(PROGRESS).length+' حالة تقدم');
 if(!$('pg-progress').classList.contains('h'))renderProgressPage();
 if(!$('pg-home').classList.contains('h'))rHome();
@@ -1132,8 +1132,8 @@ function getAuthErr(e){const m=e.code||'';if(m.includes('user-not-found'))return
 
 let allFiles=[],allNotes=[],allReviews=[];
 function setupRealtimeListeners(){
-db.collection('files').onSnapshot(s=>{allFiles=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.f=1;if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();$('syncText').textContent='متصل';});
-db.collection('notes').onSnapshot(s=>{allNotes=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.n=1;if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
+db.collection('files').onSnapshot(s=>{allFiles=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.f=1;schedBook();if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();if(!$('pg-ind').classList.contains('h'))rFiles();$('syncText').textContent='متصل';});
+db.collection('notes').onSnapshot(s=>{allNotes=s.docs.map(d=>({id:d.id,...d.data()}));bookReady.n=1;schedBook();if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('reviews').onSnapshot(s=>{allReviews=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('pg-home').classList.contains('h'))rHome();if(!$('pg-field').classList.contains('h'))rField();});
 db.collection('users').onSnapshot(s=>{if(!$('pg-users').classList.contains('h'))rUsers(s.docs.map(d=>({id:d.id,...d.data()})));});}
 
@@ -2454,7 +2454,9 @@ function rpUrl(v){const g=n=>document.querySelector('input[name="'+n+'"]:checked
 async function rpOpen(v){if(!can('pdf')){toast('⚠️ لا تملك صلاحية','w');return;}const w=window.open('','_blank');await syncBookIndex();if(w)w.location.href=rpUrl(v);else location.href=rpUrl(v);}
 async function rpCopy(v){const u=rpUrl(v);try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط، ويفتح لمن لديه حساب في المنصة','s');}catch(e){prompt('انسخ الرابط:',u);}}
 // فهرس خفيف (وثيقة واحدة بلا محتوى الملفات) يقرأه الكتاب بدل قراءة كل الملفات. يُكتب فقط عند تغير البيانات
-const bookReady={f:0,n:0,p:0,i:0};
+const bookReady={f:0,n:0,p:0,i:0};let bookT=null;
+// عند أي إضافة أو تعديل يُحدَّث الفهرس بعد 10 ثوانٍ، ولا يُكتب إلا إذا تغيرت البيانات فعلًا
+function schedBook(){clearTimeout(bookT);bookT=setTimeout(syncBookIndex,10000);}
 async function syncBookIndex(){
 if(!['manager','agent'].includes(currentRole)||!(bookReady.f&&bookReady.n&&bookReady.p&&bookReady.i)||!INDICATORS.length)return;
 const d={ind:INDICATORS.map(i=>({c:i.code,t:i.text||'',s:i.sub||'',f:i.fieldId||'',o:i.order||0,p:i.prevLevel||''})),

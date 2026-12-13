@@ -197,8 +197,11 @@ function pack(I,P,N,F){return{at:new Date().toISOString(),
  nt:N.filter(n=>(n.text||'').trim()).map(n=>({c:n.code,t:n.text,w:n.swot||''})),
  fl:F.map(f=>({i:f.id,c:f.code,n:f.fileName||'ملف',s:f.fileSize||0,t:f.fileType||'',d:f.uploadDate||''}))};}
 async function saveIndex(d){try{await api('/meta/bookIndex',{fields:{json:{stringValue:JSON.stringify(d)},at:{stringValue:d.at}}},'PATCH');}catch(e){console.warn('index not saved',e.message);}}
+async function fileCount(){const r=await api(':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'files'}]},aggregations:[{alias:'n',count:{}}]}});return +r[0].result.aggregateFields.n.integerValue;}
 async function load(force){
- if(!force){try{const r=await api('/meta/bookIndex');const d=JSON.parse(decF(r.fields).json);if(d&&d.ind&&d.ind.length)return d;}catch(e){if(e.status&&e.status!==404)console.warn(e.message);}}
+ if(!force){try{const r=await api('/meta/bookIndex');const d=JSON.parse(decF(r.fields).json);
+  /* فحص سريع بقراءة واحدة: إن تغير عدد الشواهد يُحدَّث الفهرس تلقائيًا */
+  if(d&&d.ind&&d.ind.length){let n=-1;try{n=await fileCount();}catch(e){}if(n<0||n===d.fl.length)return d;}}catch(e){if(e.status&&e.status!==404)console.warn(e.message);}}
  const d=await rebuild();await saveIndex(d);return d;}
 
 /* ---------- الشاهد: يُحمَّل عند الطلب ويُحفظ في الجهاز ---------- */
