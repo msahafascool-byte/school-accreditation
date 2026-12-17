@@ -106,6 +106,8 @@ dl{display:grid;grid-template-columns:27mm 1fr;gap:1mm 3mm;margin:1mm 0 0;font-s
 .nav{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 16px}
 #nT{white-space:nowrap}.nav input{flex:1;max-width:420px;accent-color:var(--p)}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}}
+/* صفحة المؤشر الواحد */
+.solo{max-width:620px;margin:0 auto;padding:0 14px 30px}.solo header{background:#fff;border-radius:18px;border-top:6px solid var(--p);padding:20px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 3px 14px rgba(0,0,0,.1)}.solo header img{height:72px}.solo header small{color:#5f5a52}.solo .sf{background:var(--p);color:#fff;border-radius:20px;padding:3px 18px;font-size:14px}.solo header .code{font-size:30px;font-weight:700;color:var(--p);line-height:1.2}.solo h1{font-size:19px;margin:0;line-height:1.6}.solo h2{font-size:16px;margin:20px 4px 10px;color:var(--p)}.solo .row{padding:15px 14px}.solo .row .code{background:none;color:inherit;padding:0;font-size:inherit;font-weight:400}.solo p{text-align:center;color:#5f5a52}
 /* رموز QR */
 .qp{padding:12mm}.qp img.qi{display:block;flex:none;background:#fff;image-rendering:pixelated}
 .qtop{display:flex;align-items:center;gap:5mm;margin-bottom:7mm}.qtop img{height:20mm}.qtop b{display:block;font-size:21pt;color:#0f4c5c;line-height:1.3}.qtop span{color:#64748b;font-size:11pt}
@@ -221,8 +223,13 @@ async function openPub(){
   if(S.e)S.e=0;document.body.dataset.pub=1;$('bar').classList.remove('hide');$('stamp').innerHTML='<button id="pl">دخول المنسوبين</button>';$('pl').onclick=()=>{D=null;PUB=false;delete document.body.dataset.pub;auth.currentUser?auth.signOut():loginUI();};
   await start();return true;}catch(e){PUB=false;D=null;delete document.body.dataset.pub;return false;}}
 async function start(){
- const gi=GOI&&D.ind.find(i=>i.c===GOI);GOI='';if(gi)S.f=gi.f;
- await render();if(gi){if(S.v==='flip'&&PAGES.map&&gi.c in PAGES.map)goPage(PAGES.map[gi.c]);openNode('i:'+gi.c);}}
+ const gi=GOI&&D.ind.find(i=>i.c===GOI);GOI='';
+ if(gi)solo(gi);else await render();}
+/* صفحة مؤشر واحد (من رمز QR): المؤشر وشواهده فقط، بلا كتاب ولا تنقل لبقية المؤشرات */
+function solo(i){
+ const f=FIELDS.find(x=>x.id===i.f)||FIELDS[0],fs=filesOf(i.c),m=more(i.c);
+ $('bar').classList.add('hide');msg('');document.title='المؤشر '+i.c+' - '+SCHOOL;
+ $('out').innerHTML='<main class="solo" style="--p:'+f.col+'"><header><img src="book-assets/school.png" alt=""><small>'+SCHOOL+'</small><span class="sf">مجال '+esc(f.name)+'</span>'+cd(i.c)+'<h1>'+qText(i)+'</h1></header><h2>الشواهد: '+fs.length+'</h2>'+fs.map(x=>'<button class="row" data-file="'+esc(x.i)+'"><span class="g">'+tx(nm(x))+'</span><small>'+(isImg(x)?'صورة':isPdf(x)?'PDF':/^docx?$/.test(ext(x))?'Word':esc(ext(x)))+'</small></button>').join('')+(m?'<p>'+m+'</p>':fs.length?'':'<p>لم تُرفع شواهد لهذا المؤشر بعد.</p>')+'</main>';}
 /* شواهد لم تُفتح للزوار: تُذكر بعددها فقط */
 const more=c=>{const n=D.hd&&D.hd[c]||0;return n?'شواهد أخرى تُعرض في المدرسة: '+n:'';};
 
