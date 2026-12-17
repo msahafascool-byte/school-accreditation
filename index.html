@@ -562,7 +562,12 @@ details.dt{margin-top:12px}details.dt summary{cursor:pointer;font-weight:600;col
 <div class="rp-step"><h3>النطاق: كل المجالات أو مجال واحد</h3><div class="rp-opts"><label><input type="radio" name="rpF" value="all" checked>كل المجالات</label><label><input type="radio" name="rpF" value="leadership">الإدارة المدرسية</label><label><input type="radio" name="rpF" value="teaching">التعليم والتعلم</label><label><input type="radio" name="rpF" value="outcomes">نواتج التعلم</label><label><input type="radio" name="rpF" value="environment">البيئة المدرسية</label></div></div>
 <div class="rp-step"><h3>تصميم الكتاب والملخص</h3><div class="rp-opts"><label><input type="radio" name="rpD" value="salmani" checked><img src="book-assets/salmani-s.jpg" alt="" loading="lazy">العمارة السلمانية</label><label><input type="radio" name="rpD" value="islamic"><img src="book-assets/islamic-s.jpg" alt="" loading="lazy">الزخرفة الإسلامية</label><label><input type="radio" name="rpD" value="modern"><img src="book-assets/modern-s.jpg" alt="" loading="lazy">العصري</label><label><input type="radio" name="rpD" value="tree"><img src="book-assets/tree-s.jpg" alt="" loading="lazy">شجرة المعرفة</label><label><input type="radio" name="rpD" value="royal"><img src="book-assets/royal-s.jpg" alt="" loading="lazy">الكلاسيكي الفاخر</label></div></div>
 <div class="rp-step"><h3>شكل الخريطة الذهنية</h3><div class="rp-opts"><label><input type="radio" name="rpM" value="tree" checked>الشجرة المثمرة</label><label><input type="radio" name="rpM" value="wheel">العجلة الدائرية</label><label><input type="radio" name="rpM" value="mind">الخريطة الذهنية</label><label><input type="radio" name="rpM" value="gates">البوابات السلمانية</label></div></div>
-<div class="rp-go"><div class="rp-c" style="--c:#0f766e"><b>الكتاب</b><p>كل مؤشر ومعه شواهده كاملة، جاهز للطباعة أو الحفظ PDF.</p><button class="btn bp" onclick="rpOpen('book')">فتح</button><button class="btn bo" onclick="rpCopy('book')">نسخ الرابط</button></div><div class="rp-c" style="--c:#d97706"><b>الملخص</b><p>الأعمال وأسماء الشواهد فقط، في صفحات قليلة.</p><button class="btn bp" onclick="rpOpen('sum')">فتح</button><button class="btn bo" onclick="rpCopy('sum')">نسخ الرابط</button></div><div class="rp-c" style="--c:#7c3aed"><b>الخريطة الذهنية</b><p>اضغط على المؤشر ليظهر اسمه ثم شواهده. وتُطبع في ورقة واحدة.</p><button class="btn bp" onclick="rpOpen('map')">فتح</button><button class="btn bo" onclick="rpCopy('map')">نسخ الرابط</button></div><div class="rp-c" style="--c:#0284c7"><b>الكتاب التفاعلي</b><p>يتقلب مثل الكتاب الورقي، والشواهد تُفتح بالضغط عليها.</p><button class="btn bp" onclick="rpOpen('flip')">فتح</button><button class="btn bo" onclick="rpCopy('flip')">نسخ الرابط</button></div></div>
+<div class="rp-go"><div class="rp-c" style="--c:#0f766e"><b>الكتاب</b><p>كل مؤشر ومعه شواهده كاملة، جاهز للطباعة أو الحفظ PDF.</p><button class="btn bp" onclick="rpOpen('book')">فتح</button><button class="btn bo" onclick="rpCopy('book')">نسخ الرابط</button></div><div class="rp-c" style="--c:#d97706"><b>الملخص</b><p>الأعمال وأسماء الشواهد فقط، في صفحات قليلة.</p><button class="btn bp" onclick="rpOpen('sum')">فتح</button><button class="btn bo" onclick="rpCopy('sum')">نسخ الرابط</button></div><div class="rp-c" style="--c:#0f4c5c"><b>رموز QR</b><p>رمز للكتاب ولكل مجال ولكل مؤشر، للطباعة أو الحفظ PDF.</p><select id="rpI" aria-label="نوع البطاقات" style="width:100%;padding:9px;border:2px solid #e2e8e6;border-radius:12px;font:inherit"></select><button class="btn bp" onclick="rpOpen('qr')">فتح</button><button class="btn bo" onclick="rpCopy('qr')">نسخ الرابط</button></div><div class="rp-c" style="--c:#7c3aed"><b>الخريطة الذهنية</b><p>اضغط على المؤشر ليظهر اسمه ثم شواهده. وتُطبع في ورقة واحدة.</p><button class="btn bp" onclick="rpOpen('map')">فتح</button><button class="btn bo" onclick="rpCopy('map')">نسخ الرابط</button></div><div class="rp-c" style="--c:#0284c7"><b>الكتاب التفاعلي</b><p>يتقلب مثل الكتاب الورقي، والشواهد تُفتح بالضغط عليها.</p><button class="btn bp" onclick="rpOpen('flip')">فتح</button><button class="btn bo" onclick="rpCopy('flip')">نسخ الرابط</button></div></div>
+<div class="rp-step h" id="pvBox"><h3>عرض الكتاب للزوار بدون حساب</h3>
+<p id="pvState" style="font-weight:700;margin-bottom:8px"></p>
+<p style="margin-bottom:12px;color:var(--text-light)">عند الفتح، يقدر أي شخص لديه الرابط أو رمز QR أن يشاهد الشواهد المحددة أدناه ويحمّلها. لا تظهر له التقييمات ولا الخطط ولا الملاحظات. وما يحمّله الزائر يبقى عنده بعد الإغلاق.</p>
+<details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700" id="pvSum"></summary><p style="margin:8px 0;color:var(--text-light)">الشواهد التي يبدو من اسمها أن فيها بيانات شخصية غير محددة. راجع القائمة قبل الفتح، لأن الفرز بالاسم فقط.</p><div id="pvList" style="max-height:340px;overflow:auto;border:1px solid #e2e8e6;border-radius:12px;padding:10px"></div></details>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label>المدة <select id="pvH" style="padding:9px;border:2px solid #e2e8e6;border-radius:12px;font:inherit"><option value="6">6 ساعات</option><option value="24" selected>يوم</option><option value="72">3 أيام</option></select></label><button class="btn bp" id="pvOpen" onclick="pvOpen()">فتح للزوار</button><button class="btn bo" id="pvClose" onclick="pvClose()">إغلاق الآن</button></div></div>
 <div class="rp-step"><h3>التقرير الإحصائي</h3><p style="margin-bottom:12px;color:var(--text-light)">أعداد المؤشرات والملفات والملاحظات والمراجعات.</p><button class="btn bo" onclick="exportPDF()">فتح التقرير الإحصائي</button></div>
 </div>
 
@@ -1191,6 +1196,7 @@ $('pg-'+p).classList.remove('h');
 window.scrollTo(0,0);
 if(p==='home')rHome();
 else if(p==='field')rField();
+else if(p==='reports'){rpFill();pvLoad();}
 else if(p==='ind')rInd();
 else if(p==='indicators')initIndicatorsAdmin();
 else if(p==='progress')initProgressPage();
@@ -2490,7 +2496,40 @@ try{await db.collection('permissions').doc('roles').set(DEFAULT_PERMS);toast('�
 // ============================================================
 // التقارير الشاملة: الكتاب والملخص والخريطة والكتاب التفاعلي (book.html)
 // ============================================================
-function rpUrl(v){const g=n=>document.querySelector('input[name="'+n+'"]:checked').value;const p=new URLSearchParams({v,f:g('rpF'),d:g('rpD')});if(v==='map')p.set('m',g('rpM'));return new URL('book.html?'+p,location.href).href;}
+// ============================================================
+// عرض الكتاب للزوار: وثيقة واحدة public/view فيها الشواهد المسموحة ووقت الإغلاق
+// ============================================================
+const PV_HIDE=/الحالات الاجتماع|مساءلة|إنذار|انذار|تحويل طالب|رخصة مهنية|تقييم أداء|سجل دوام|الاستئذان|كشوف|كشف|جدول المحاضرات|موافقة ولي|خطاب|قياس أثر|شكر|خارطة|عقد|منسوبي|إسنادات|viewclass|نظام مدرستي|بيانات|evidence-compressed|السلوك والمواظبة|درجات|الهوية رقم|سلامة متوسط/i;
+let pvUntil=0,pvSel=null;
+const pvIsMgr=()=>currentRole==='manager';
+async function pvLoad(){
+$('pvBox').classList.toggle('h',!pvIsMgr());if(!pvIsMgr())return;
+try{const d=await db.collection('public').doc('view').get();const v=d.exists?d.data():null;pvUntil=v&&v.until?v.until.toMillis():0;pvSel=pvUntil>Date.now()?new Set(v.files):null;$('pvOpen').disabled=false;}
+catch(e){pvUntil=0;$('pvState').textContent='⚠️ يلزم أولًا نشر قواعد الحماية الجديدة في Firebase.';$('pvOpen').disabled=true;pvList();return;}
+pvShow();pvList();}
+function pvShow(){const on=pvUntil>Date.now();$('pvState').textContent=on?'🟢 مفتوح للزوار حتى '+new Date(pvUntil).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}):'🔒 مغلق: لا يفتح إلا لمن لديه حساب';$('pvOpen').textContent=on?'تحديث المعروض والمدة':'فتح للزوار';$('pvClose').disabled=!on;}
+function pvList(){const box=$('pvList');box.innerHTML='';
+[...allFiles].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true})).forEach(f=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:8px;padding:5px 0;cursor:pointer';const c=document.createElement('input');c.type='checkbox';c.value=f.id;c.checked=pvSel?pvSel.has(f.id):!PV_HIDE.test(f.fileName||'');c.onchange=pvCount;const t=document.createElement('span');t.textContent=f.code+' — '+(f.fileName||'ملف');l.append(c,t);box.appendChild(l);});pvCount();}
+const pvIds=()=>[...document.querySelectorAll('#pvList input:checked')].map(x=>x.value);
+function pvCount(){$('pvSum').textContent='الشواهد المعروضة: '+pvIds().length+' من '+allFiles.length+' (اضغط للمراجعة)';}
+async function pvOpen(){
+if(!pvIsMgr())return;if(!allFiles.length||!INDICATORS.length){toast('⚠️ انتظر حتى تكتمل البيانات','w');return;}
+if(!$('pvList').children.length)pvList();
+const ids=new Set(pvIds()),h=+$('pvH').value;if(!ids.size){toast('⚠️ لم تحدد أي شاهد','w');return;}
+if(!confirm('سيُعرض '+ids.size+' شاهدًا لأي شخص لديه الرابط أو رمز QR، بدون حساب، لمدة '+$('pvH').selectedOptions[0].text+'.\n\nهل راجعت القائمة وتريد الفتح؟'))return;
+const hd={};allFiles.forEach(f=>{if(!ids.has(f.id))hd[f.code]=(hd[f.code]||0)+1;});
+const at=new Date().toISOString(),until=new Date(Date.now()+h*3600000);
+const j={at,ind:INDICATORS.map(i=>({c:i.code,t:i.text||'',s:i.sub||'',f:i.fieldId||'',o:i.order||0,p:''})),pr:{},nt:[],hd,fl:allFiles.filter(f=>ids.has(f.id)).map(f=>({i:f.id,c:f.code,n:f.fileName||'ملف',s:f.fileSize||0,t:f.fileType||'',d:f.uploadDate||''}))};
+try{await db.collection('public').doc('view').set({until:firebase.firestore.Timestamp.fromDate(until),files:[...ids],json:JSON.stringify(j),at});pvUntil=until.getTime();pvSel=ids;pvShow();toast('✅ الكتاب مفتوح للزوار','s');}
+catch(e){console.error(e);toast('⚠️ تعذر الفتح. تأكد من نشر القواعد الجديدة','w');}}
+async function pvClose(){
+if(!pvIsMgr())return;
+try{await db.collection('public').doc('view').set({until:firebase.firestore.Timestamp.fromMillis(0),files:[],json:'',at:new Date().toISOString()});pvUntil=0;pvShow();toast('🔒 أُغلق العرض للزوار','s');}
+catch(e){console.error(e);toast('⚠️ تعذر الإغلاق، أعد المحاولة','w');}}
+function rpFill(){const s=$('rpI'),o=s.value,f=document.querySelector('input[name="rpF"]:checked').value;s.innerHTML='<option value="">قائمة بالمؤشرات</option><option value="all">بطاقة لكل مؤشر</option>';
+FIELDS.filter(x=>f==='all'||x.id===f).forEach(x=>{const g=document.createElement('optgroup');g.label=x.name;gIByF(x.id).slice().sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true})).forEach(i=>g.appendChild(new Option(i.code+' '+i.text.slice(0,50),i.code)));s.appendChild(g);});s.value=o;if(s.selectedIndex<0)s.value='';}
+document.querySelectorAll('input[name="rpF"]').forEach(r=>r.addEventListener('change',rpFill));
+function rpUrl(v){const g=n=>document.querySelector('input[name="'+n+'"]:checked').value;const p=new URLSearchParams({v,f:g('rpF'),d:g('rpD')});if(v==='map')p.set('m',g('rpM'));if(v==='qr'){p.delete('d');if($('rpI').value)p.set('i',$('rpI').value);}return new URL('book.html?'+p,location.href).href;}
 async function rpOpen(v){if(!can('pdf')){toast('⚠️ لا تملك صلاحية','w');return;}const w=window.open('','_blank');await syncBookIndex();if(w)w.location.href=rpUrl(v);else location.href=rpUrl(v);}
 async function rpCopy(v){const u=rpUrl(v);try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط، ويفتح لمن لديه حساب في المنصة','s');}catch(e){prompt('انسخ الرابط:',u);}}
 // فهرس خفيف (وثيقة واحدة بلا محتوى الملفات) يقرأه الكتاب بدل قراءة كل الملفات. يُكتب فقط عند تغير البيانات
